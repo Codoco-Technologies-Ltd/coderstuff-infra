@@ -1,0 +1,10 @@
+# *.localhost names resolve to this machine in browsers. Application routes are added with each service.
+http:
+  routers:
+    mail: { rule: "Host(`mail.localhost`)", service: mail }
+    queue: { rule: "Host(`queue.localhost`)", service: queue }
+    s3: { rule: "Host(`s3.localhost`)", service: s3 }
+  services:
+    mail: { loadBalancer: { servers: [{ url: "http://mailpit:8025" }] } }
+    queue: { loadBalancer: { servers: [{ url: "http://rabbitmq:15672" }] } }
+    s3: { loadBalancer: { servers: [{ url: "http://storage:8333" }] } }

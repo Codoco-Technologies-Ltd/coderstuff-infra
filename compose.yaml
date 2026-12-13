@@ -1,0 +1,138 @@
+# Local development stack. Not for staging or production: passwords have public defaults.
+# Every port is bound to 127.0.0.1. Override ports and passwords in .env (see .env.example).
+name: coderstuff
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 20
+  start_period: 10s
+
+services:
+  postgres:
+    <<: *defaults
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-coderstuff}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+      POSTGRES_DB: ${POSTGRES_DB:-central}
+      TZ: UTC
+      PGTZ: UTC
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+
+  pgbouncer:
+    <<: *defaults
+    image: edoburu/pgbouncer:v1.26.1-p0
+    environment:
+      DB_HOST: postgres
+      DB_USER: ${POSTGRES_USER:-coderstuff}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+      # No DB_NAME: every database passes through, so new tenant databases need no change here.
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 500
+      DEFAULT_POOL_SIZE: 10
+    ports: ["127.0.0.1:${PGBOUNCER_PORT:-6432}:5432"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      # A real query, so a wrong password or a lost database also fails the check.
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$DB_PASSWORD\" psql -h 127.0.0.1 -U \"$$DB_USER\" -d ${POSTGRES_DB:-central} -tAc 'select 1'"]
+
+  redis:
+    <<: *defaults
+    image: redis:8.12.2-alpine
+    # noeviction: queues live here, so keys must never be dropped silently.
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --requirepass \"$$REDISCLI_AUTH\" --appendonly yes --maxmemory-policy noeviction"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-localdev}
+    ports: ["127.0.0.1:${REDIS_PORT:-6381}:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+
+  rabbitmq:
+    <<: *defaults
+    image: rabbitmq:4.4.1-management-alpine
+    hostname: rabbitmq # data is stored under the node name, which comes from the hostname
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-coderstuff}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-localdev}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    healthcheck:
+      <<: *health
+      start_period: 30s
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+
+  storage:
+    <<: *defaults
+    image: chrislusf/seaweedfs:4.57
+    command: ["server", "-dir=/data", "-s3", "-ip.bind=0.0.0.0", "-master.volumeSizeLimitMB=1024"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-coderstuff}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-localdev-secret}
+    ports: ["127.0.0.1:${S3_PORT:-8333}:8333"]
+    volumes: ["storage-data:/data"]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+
+  cerbos:
+    <<: *defaults
+    image: ghcr.io/cerbos/cerbos:0.58.0
+    command: ["server", "--set=telemetry.disabled=true", "--set=storage.disk.watchForChanges=true"]
+    ports: ["127.0.0.1:${CERBOS_PORT:-3592}:3592"]
+    volumes: ["./cerbos/policies:/policies:ro"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "/cerbos", "healthcheck"]
+
+  mailpit:
+    <<: *defaults
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "/mailpit", "readyz"]
+
+  traefik:
+    <<: *defaults
+    image: traefik:v3.8.2
+    # File provider, not the Docker provider: the proxy never gets the Docker socket.
+    command:
+      - --providers.file.filename=/etc/traefik/routes.yml
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:80
+      - --ping=true
+      - --accesslog=true
+      - --global.sendanonymoususage=false
+      - --global.checknewversion=false
+    ports: ["127.0.0.1:${HTTP_PORT:-8088}:80"]
+    volumes: ["./traefik:/etc/traefik:ro"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+
+volumes:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:
+  storage-data:
