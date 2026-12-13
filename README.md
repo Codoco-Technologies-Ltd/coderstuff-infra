@@ -21,6 +21,10 @@ The command returns when every service is healthy. Stop with `docker compose dow
 | Cerbos | http://127.0.0.1:3592 | http://cerbos:3592 |
 | Mailpit | SMTP 127.0.0.1:1025, UI http://mail.localhost:8088 | mailpit:1025 |
 | Traefik | http://127.0.0.1:8088 | |
+| Grafana (traces, logs, metrics) | http://localhost:3300 | OTLP: http://observability:4318 |
+
+Traefik sends a trace and request metrics for everything it proxies, and services add their own spans to the same trace.
+Grafana signs everyone in as admin, so it stays on this machine only.
 
 Defaults and overrides are in `.env.example`. This stack is for development only.
 
@@ -32,7 +36,7 @@ This repository's Actions settings must allow access from the organisation's rep
 | Workflow | Does | The project provides |
 |---|---|---|
 | `node-ci.yml` | install, dependency audit, lint, types, tests, build | `package-lock.json`, scripts `lint`, `typecheck`, `test`, `build` |
-| `php-ci.yml` | install, dependency audit, lint, types, tests | `composer.lock`, scripts `lint`, `types`, `test`; input `php-version` |
+| `php-ci.yml` | install, dependency audit, lint, types, tests | `composer.lock`, scripts `lint`, `types`, `test`; inputs `php-version`, `extensions` |
 | `secret-scan.yml` | scans Git history for secrets | |
 | `image.yml` | builds the container image, without publishing | a `Dockerfile` |
 

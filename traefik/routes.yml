@@ -3,8 +3,13 @@ http:
   routers:
     mail: { rule: "Host(`mail.localhost`)", service: mail }
     queue: { rule: "Host(`queue.localhost`)", service: queue }
+    # core-api joins this network from its own compose file.
+    api: { rule: "Host(`api.localhost`)", service: api }
+    grafana: { rule: "Host(`grafana.localhost`)", service: grafana }
     s3: { rule: "Host(`s3.localhost`)", service: s3 }
   services:
     mail: { loadBalancer: { servers: [{ url: "http://mailpit:8025" }] } }
     queue: { loadBalancer: { servers: [{ url: "http://rabbitmq:15672" }] } }
+    api: { loadBalancer: { servers: [{ url: "http://core-api:8080" }] } }
+    grafana: { loadBalancer: { servers: [{ url: "http://observability:3000" }] } }
     s3: { loadBalancer: { servers: [{ url: "http://storage:8333" }] } }

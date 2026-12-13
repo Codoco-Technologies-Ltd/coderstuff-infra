@@ -5,6 +5,7 @@ on:
   workflow_call:
     inputs:
       working-directory: { type: string, default: "." }
+      extensions: { type: string, default: "" }
       php-version: { type: string, required: true }
 permissions:
   contents: read
@@ -22,6 +23,7 @@ jobs:
         with:
           php-version: ${{ inputs.php-version }}
           coverage: none
+          extensions: ${{ inputs.extensions }}
       - run: composer validate --strict
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: composer audit
