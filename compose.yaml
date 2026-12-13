@@ -114,17 +114,15 @@ services:
       test: ["CMD", "/mailpit", "readyz"]
 
   # Logs (Loki), metrics (Prometheus), traces (Tempo) and Grafana in one development image.
-  # Grafana signs everyone in as admin: it must stay bound to this machine.
+  # Grafana signs everyone in as admin, so no port is published: a web page could reach it by DNS
+  # rebinding. Traefik serves it, and only for the host name grafana.localhost.
   observability:
     <<: *defaults
     image: grafana/otel-lgtm:0.43.0
     environment:
+      GF_SERVER_ROOT_URL: http://grafana.localhost:${HTTP_PORT:-8088}/
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-    ports:
-      - "127.0.0.1:${GRAFANA_PORT:-3300}:3000"
-      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317"
-      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318"
     volumes: ["observability-data:/data"]
     healthcheck:
       <<: *health

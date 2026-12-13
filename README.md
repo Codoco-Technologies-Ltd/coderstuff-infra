@@ -21,10 +21,10 @@ The command returns when every service is healthy. Stop with `docker compose dow
 | Cerbos | http://127.0.0.1:3592 | http://cerbos:3592 |
 | Mailpit | SMTP 127.0.0.1:1025, UI http://mail.localhost:8088 | mailpit:1025 |
 | Traefik | http://127.0.0.1:8088 | |
-| Grafana (traces, logs, metrics) | http://localhost:3300 | OTLP: http://observability:4318 |
+| Grafana (traces, logs, metrics) | http://grafana.localhost:8088 | OTLP, containers only: http://observability:4318 |
 
 Traefik sends a trace and request metrics for everything it proxies, and services add their own spans to the same trace.
-Grafana signs everyone in as admin, so it stays on this machine only.
+Grafana signs everyone in as admin, so it is reachable only through Traefik, which checks the host name.
 
 Defaults and overrides are in `.env.example`. This stack is for development only.
 
