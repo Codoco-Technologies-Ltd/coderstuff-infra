@@ -2,6 +2,11 @@
 
 Local stack, deploys and reusable CI for CoderStuff One.
 
+## Deploy
+`deploy/deploy.sh` builds core-api, migrates the central database, then every company's database, and starts the new
+version. It exits 1 when a company failed and prints which. Migrations wait at most 10 seconds for a lock.
+Local stack only for now.
+
 ## Start
 Needs Docker with Compose v2.
 
