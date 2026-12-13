@@ -6,8 +6,7 @@ on:
     inputs:
       working-directory: { type: string, default: "." }
       node-version: { type: string, default: "26" }
-permissions:
-  contents: read
+# No permissions block: the job gets what the caller grants (add packages: read for private packages).
 jobs:
   node:
     runs-on: ubuntu-latest
@@ -24,7 +23,9 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
       - run: npm ci
+        env: { NODE_AUTH_TOKEN: "${{ github.token }}" }
       - run: npm audit --audit-level=high
+        env: { NODE_AUTH_TOKEN: "${{ github.token }}" }
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
