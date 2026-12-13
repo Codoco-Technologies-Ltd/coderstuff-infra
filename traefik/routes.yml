@@ -5,6 +5,8 @@ http:
     queue: { rule: "Host(`queue.localhost`)", service: queue }
     # core-api joins this network from its own compose file.
     api: { rule: "Host(`api.localhost`)", service: api }
+    # A company's address, such as demo.localhost. Lowest priority: the named hosts here win.
+    tenant-api: { rule: "HostRegexp(`^[a-z0-9-]+\\.localhost$`) && (PathPrefix(`/v1`) || Path(`/.well-known/jwks.json`))", priority: 1, service: api }
     grafana: { rule: "Host(`grafana.localhost`)", service: grafana }
     s3: { rule: "Host(`s3.localhost`)", service: s3 }
   services:
