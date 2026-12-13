@@ -46,4 +46,6 @@ jobs:
       - run: composer audit
       - run: composer run lint
       - run: composer run types
+      # Anything else the tests talk to, such as a policy engine holding this repository's files.
+      - run: test ! -f tests/services.sh || sh tests/services.sh
       - run: composer run test
