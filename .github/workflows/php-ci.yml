@@ -8,6 +8,8 @@ on:
       extensions: { type: string, default: "" }
       # Set to start a throwaway PostgreSQL on 127.0.0.1:5432; empty starts none.
       postgres-image: { type: string, default: "" }
+      # Same for Redis on 127.0.0.1:6379, without a password.
+      redis-image: { type: string, default: "" }
       php-version: { type: string, required: true }
 permissions:
   contents: read
@@ -16,6 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
+      redis:
+        image: ${{ inputs.redis-image }}
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
       postgres:
         image: ${{ inputs.postgres-image }}
         env:

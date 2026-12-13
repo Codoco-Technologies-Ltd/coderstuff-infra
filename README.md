@@ -36,7 +36,7 @@ This repository's Actions settings must allow access from the organisation's rep
 | Workflow | Does | The project provides |
 |---|---|---|
 | `node-ci.yml` | install, dependency audit, lint, types, tests, build | `package-lock.json`, scripts `lint`, `typecheck`, `test`, `build` |
-| `php-ci.yml` | install, dependency audit, lint, types, tests | `composer.lock`, scripts `lint`, `types`, `test`; inputs `php-version`, `extensions`, `postgres-image` |
+| `php-ci.yml` | install, dependency audit, lint, types, tests | `composer.lock`, scripts `lint`, `types`, `test`; inputs `php-version`, `extensions`, `postgres-image`, `redis-image` |
 | `secret-scan.yml` | scans Git history for secrets | |
 | `image.yml` | builds the container image, without publishing | a `Dockerfile` |
 
