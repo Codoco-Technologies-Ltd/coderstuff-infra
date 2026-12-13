@@ -23,3 +23,17 @@ The command returns when every service is healthy. Stop with `docker compose dow
 | Traefik | http://127.0.0.1:8088 | |
 
 Defaults and overrides are in `.env.example`. This stack is for development only.
+
+## Reusable CI
+Call these from another repository's workflow, for example
+`uses: Codoco-Technologies-Ltd/coderstuff-infra/.github/workflows/node-ci.yml@main`.
+This repository's Actions settings must allow access from the organisation's repositories.
+
+| Workflow | Does | The project provides |
+|---|---|---|
+| `node-ci.yml` | install, dependency audit, lint, types, tests, build | `package-lock.json`, scripts `lint`, `typecheck`, `test`, `build` |
+| `php-ci.yml` | install, dependency audit, lint, types, tests | `composer.lock`, scripts `lint`, `types`, `test`; input `php-version` |
+| `secret-scan.yml` | scans Git history for secrets | |
+| `image.yml` | builds the container image, without publishing | a `Dockerfile` |
+
+`sample/` is the smallest PHP project that passes; `coderstuff-shared-ts` is the Node example.

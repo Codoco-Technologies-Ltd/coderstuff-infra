@@ -1,0 +1,13 @@
+{
+  "name": "codoco/ci-sample",
+  "description": "Smallest project that satisfies the php-ci contract",
+  "type": "project",
+  "license": "proprietary",
+  "require": { "php": ">=8.4" },
+  "require-dev": { "laravel/pint": "^1", "phpstan/phpstan": "^2" },
+  "scripts": {
+    "lint": "pint --test",
+    "types": "phpstan analyse --no-progress --level=max src tests",
+    "test": "@php tests/run.php"
+  }
+}

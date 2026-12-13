@@ -1,0 +1,27 @@
+# Checks this repository, and tries the reusable workflows on sample/.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker compose config --quiet
+  secrets:
+    uses: ./.github/workflows/secret-scan.yml
+  php:
+    uses: ./.github/workflows/php-ci.yml
+    with: { working-directory: sample/php, php-version: "8.5" }
+  image:
+    uses: ./.github/workflows/image.yml
+    with: { context: sample/php }
