@@ -28,5 +28,7 @@ jobs:
         env: { NODE_AUTH_TOKEN: "${{ github.token }}" }
       - run: npm run lint
       - run: npm run typecheck
+      # Anything else the tests talk to, such as a database.
+      - run: test ! -f tests/services.sh || sh tests/services.sh
       - run: npm test
       - run: npm run build
