@@ -14,7 +14,8 @@ Needs Docker with Compose v2.
 docker compose up -d --wait
 ```
 
-The command returns when every service is healthy. Stop with `docker compose down`; add `-v` to also delete local data.
+The command returns when every service is healthy. The first time, ClamAV downloads its virus signatures, which takes a
+few minutes. It needs about 1.5 GB of memory. Stop with `docker compose down`; add `-v` to also delete local data.
 
 | Service | From this machine | From another container |
 |---|---|---|
@@ -23,6 +24,7 @@ The command returns when every service is healthy. Stop with `docker compose dow
 | Redis | 127.0.0.1:6381 | redis:6379 |
 | RabbitMQ | 127.0.0.1:5672, UI http://queue.localhost:8088 | rabbitmq:5672 |
 | Object storage (S3 API, SeaweedFS) | http://127.0.0.1:8333 | http://storage:8333 |
+| ClamAV (virus scanning) | 127.0.0.1:3310 | clamav:3310 |
 | Cerbos | http://127.0.0.1:3592 | http://cerbos:3592 |
 | Mailpit | SMTP 127.0.0.1:1025, UI http://mail.localhost:8088 | mailpit:1025 |
 | Traefik | http://127.0.0.1:8088 | |

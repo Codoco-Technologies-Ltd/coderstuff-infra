@@ -93,6 +93,20 @@ services:
       <<: *health
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
 
+  # Virus scanning for uploads. The first start downloads the signatures and takes a few minutes; needs about 1.5 GB.
+  clamav:
+    <<: *defaults
+    image: clamav/clamav:1.4
+    environment:
+      # Reloading signatures beside the old ones would double the memory for a while.
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+    ports: ["127.0.0.1:${CLAMAV_PORT:-3310}:3310"]
+    volumes: ["clamav-data:/var/lib/clamav"]
+    healthcheck:
+      <<: *health
+      start_period: 10m
+      test: ["CMD", "clamdcheck.sh"]
+
   cerbos:
     <<: *defaults
     image: ghcr.io/cerbos/cerbos:0.58.0
@@ -155,4 +169,5 @@ volumes:
   redis-data:
   rabbitmq-data:
   storage-data:
+  clamav-data:
   observability-data:
